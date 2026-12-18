@@ -25,9 +25,11 @@ except ImportError:  # pragma: no cover
 
 
 app = FastAPI(title="DoomFix", version="0.1.0")
+frontend_origins = [origin.strip() for origin in os.getenv("DOOMFIX_FRONTEND_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000").split(",") if origin.strip()]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
+    allow_origins=frontend_origins,
+    allow_origin_regex=r"https?://192\.168\.\d+\.\d+:3000",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -243,21 +245,23 @@ def generated_regression_test(issue: str) -> str:
 def gemini_analysis(issue: str, files: dict[str, str]) -> dict[str, Any]:
     if not os.getenv("GEMINI_API_KEY") or genai is None:
         return fallback_analysis(issue)
-    client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
-    prompt = f"""You are DoomFix, a cautious repository bug auditor.
+    try:
+        client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+        prompt = f"""You are DoomFix, a cautious repository bug auditor.
 Analyze this issue and repository. Return ONLY valid JSON with keys:
 summary, root_cause, confidence, file, line, patch, reasoning.
 The patch must be one replacement line, not a markdown fence.
 Issue: {issue}
 Repository:\n{files}
 """
-    response = client.models.generate_content(
-        model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),
-        contents=prompt,
-        config={"response_mime_type": "application/json"},
-    )
-    import json
-    return json.loads(response.text)
+        response = client.models.generate_content(
+            model=os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite"),
+            contents=prompt,
+            config={"response_mime_type": "application/json"},
+        )
+        return json.loads(response.text)
+    except Exception:
+        return fallback_analysis(issue)
 
 
 def validate_patch(target: str, line_no: int, patch_line: str, files: dict[str, str]) -> tuple[bool, str]:

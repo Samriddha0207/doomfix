@@ -1,8 +1,35 @@
 # DoomFix
 
-Verified autonomous repository bug auditor for the Doomsnight Tier 3 hackathon.
+DoomFix is a verified AI repository bug auditor. It takes a bug report and a repository, reproduces the failure, identifies the likely root cause, proposes a small patch, and checks the result with tests. It only presents a fix as verified when there is execution evidence.
 
-## Run locally
+## Quick start with Docker
+
+Install and start Docker Desktop first. Then open PowerShell in this folder:
+
+```powershell
+cd "C:\E Drive\Coding\Hackathons\doomsnight\doomfix"
+$env:GEMINI_API_KEY = "your-gemini-key"
+docker compose up --build
+```
+
+Open [http://localhost:3000](http://localhost:3000).
+
+The frontend runs on port `3000`; the backend API runs on port `8000`. Stop the demo with `Ctrl+C` or:
+
+```powershell
+docker compose down
+```
+
+The app works without a Gemini key using deterministic demo analysis. Add `GEMINI_API_KEY` to enable Gemini-powered analysis. Never commit the key or put it in frontend code.
+
+## How to use the demo
+
+1. Select a demo scenario, or provide a GitHub repository URL.
+2. Describe the bug in the bug report box.
+3. Click **Run verified audit**.
+4. Review the reproduction, root cause, proposed patch, test output, and verification status.
+
+## Run locally without Docker
 
 ### Backend
 
@@ -10,39 +37,29 @@ Verified autonomous repository bug auditor for the Doomsnight Tier 3 hackathon.
 cd backend
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 $env:GEMINI_API_KEY="your-key"
-uvicorn app:app --reload --port 8000
+.\.venv\Scripts\python.exe -m uvicorn app:app --reload --port 8000
 ```
 
 ### Frontend
 
 ```powershell
 cd frontend
-npm install
-npm run dev
+npm.cmd install
+npm.cmd run dev
 ```
 
-Open http://localhost:3000. The demo works with a deterministic fallback even before a Gemini key is configured; add the key to activate Gemini analysis.
+Open http://localhost:3000. Using `npm.cmd` avoids PowerShell execution-policy errors on Windows.
 
-For Docker-backed test isolation, install Docker Desktop and set `$env:DOOMFIX_DOCKER="1"` before starting the backend. Without Docker, DoomFix uses the local virtual environment and clearly reports that execution mode in the evidence.
+## Technologies
 
-## Run the complete demo with Docker
+- Next.js, React, TypeScript, and CSS
+- Python, FastAPI, and Uvicorn
+- Google Gemini API
+- Pytest for verification
+- Docker and Docker Compose
 
-From the `doomfix` directory:
+## Optional features
 
-```powershell
-$env:GEMINI_API_KEY="your-key"
-docker compose up --build
-```
-
-Open http://localhost:3000. The frontend runs on port 3000 and the API on port 8000. Never commit the API key or place it in frontend environment variables.
-For optional GitHub write-back, set `GITHUB_TOKEN` only in the backend environment. The API refuses to publish unverified patches and creates a branch plus pull request only when `/api/github/create-pr` is explicitly called.
-
-The default Compose deployment does not mount the Docker socket. For local sandbox testing, use the explicit override:
-
-```bash
-docker compose -f docker-compose.yml -f docker-compose.sandbox.yml up --build
-```
-
-GitHub write-back is disabled unless `DOOMFIX_ALLOW_GITHUB_WRITE=1` is explicitly set in the backend environment.
+Docker-backed sandbox execution can be enabled with `DOOMFIX_DOCKER=1`. GitHub pull-request write-back is disabled by default and requires explicit backend configuration. Never enable it or provide a `GITHUB_TOKEN` unless you understand the permissions being granted.
