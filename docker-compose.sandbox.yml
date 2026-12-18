@@ -1,0 +1,6 @@
+services:
+  backend:
+    environment:
+      DOOMFIX_DOCKER: "1"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock

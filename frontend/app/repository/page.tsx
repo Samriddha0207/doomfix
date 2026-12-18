@@ -1,0 +1,8 @@
+import Link from "next/link";
+import { ArrowLeft, FileCode2, GitBranch, ShieldCheck } from "lucide-react";
+import "../globals.css";
+
+export default function RepositoryPage() {
+  return <main><header className="topbar"><Link href="/" className="brand"><div className="brandmark">D</div><span>DOOMFIX</span><small>VERIFIED CODE INTELLIGENCE</small></Link><div className="status"><span className="dot" /> AUDIT ENGINE ONLINE</div></header><section className="inner-page"><Link href="/" className="back"><ArrowLeft size={14}/> BACK TO AUDIT</Link><div className="page-heading"><div><p className="eyebrow">REPOSITORY INTELLIGENCE</p><h2>checkout-service</h2><p className="subhead compact">A continuously indexed view of the codebase and the evidence DoomFix has collected.</p></div><div className="repo-health"><ShieldCheck size={18}/><b>HEALTHY</b></div></div><div className="repo-grid"><article className="panel"><div className="panel-title"><FileCode2 size={16}/> FILE MAP <span>3 FILES</span></div>{[["checkout.py","42 lines","LOW RISK"],["test_checkout.py","18 lines","COVERED"],["README.md","4 lines","DOCUMENTATION"]].map(([name,meta,state])=><div className="file-row" key={name}><FileCode2 size={15}/><div><b>{name}</b><small>{meta}</small></div><span>{state}</span></div>)}</article><article className="panel"><div className="panel-title"><GitBranch size={16}/> RISK SUMMARY <span>LIVE</span></div><div className="metric"><b>1</b><span>bug detected</span></div><div className="metric"><b>100%</b><span>test coverage</span></div><div className="metric"><b>0</b><span>unverified changes</span></div></article></div></section><footer><span>DOOMFIX / REPOSITORY VIEW</span><span>Indexed locally. No source code leaves the sandbox.</span></footer></main>;
+}
+
